@@ -1,0 +1,19 @@
+{
+  "name": "ttec-amazon-connect-cdk",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy",
+    "diff": "cdk diff",
+    "test": "echo \"No root tests\""
+  },
+  "devDependencies": {
+    "aws-cdk-lib": "^2.200.0",
+    "@types/node": "^24.0.0",
+    "constructs": "^10.4.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0"
+  }
+}
