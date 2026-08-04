@@ -11,5 +11,10 @@ new ContactCenterStack(app, "ContactCenterStack", {
     account,
     region
   },
-  apiBaseUrl: process.env.API_BASE_URL ?? "https://d3ot99cmewuv1b.cloudfront.net"
+  apiBaseUrl: process.env.API_BASE_URL ?? "https://d3ot99cmewuv1b.cloudfront.net",
+  connectInstanceArn:
+    process.env.CONNECT_INSTANCE_ARN ??
+    "arn:aws:connect:us-west-2:111111111111:instance/00000000-0000-0000-0000-000000000000",
+  connectInstanceId:
+    process.env.CONNECT_INSTANCE_ID ?? "00000000-0000-0000-0000-000000000000"
 });
