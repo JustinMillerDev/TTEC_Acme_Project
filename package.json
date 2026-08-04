@@ -4,13 +4,16 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "synth": "cdk synth",
-    "deploy": "cdk deploy",
-    "diff": "cdk diff",
+    "synth": "npx cdk synth",
+    "deploy": "npx cdk deploy",
+    "diff": "npx cdk diff",
     "test": "echo \"No root tests\""
   },
   "devDependencies": {
     "aws-cdk-lib": "^2.200.0",
+    "aws-cdk": "^2.1135.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
     "@types/node": "^24.0.0",
     "constructs": "^10.4.2",
     "tsx": "^4.19.0",
