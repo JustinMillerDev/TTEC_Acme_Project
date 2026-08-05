@@ -22,22 +22,22 @@ export interface ConnectAccountLookupEvent extends ConnectInvocationContext {
 }
 
 export interface AccountLookupSuccessPayload {
-  ok: true;
+  ok: "true";
   status: "success";
   firstName: string;
   balance: string;
   accountPhoneNumber: string;
-  httpStatus: 200;
+  httpStatus: "200";
   requestId?: string;
   traceId?: string;
 }
 
 export interface AccountLookupFailurePayload {
-  ok: false;
+  ok: "false";
   status: "invalid_input" | "not_found" | "upstream_error";
   message: string;
-  retryable: boolean;
-  httpStatus: 400 | 404 | 502 | 504;
+  retryable: "true" | "false";
+  httpStatus: "400" | "404" | "502" | "504";
   requestId?: string;
   traceId?: string;
 }

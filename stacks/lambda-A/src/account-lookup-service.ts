@@ -52,10 +52,10 @@ function buildFailure(
   traceId?: string
 ): AccountLookupFailurePayload {
   return {
-    ok: false,
+    ok: "false",
     status,
     message,
-    retryable,
+    retryable: retryable ? "true" : "false",
     httpStatus,
     requestId,
     traceId
@@ -70,12 +70,12 @@ function buildSuccess(
   const mapped = mapAccountLookupResponse(data);
 
   return {
-    ok: true,
+    ok: "true",
     status: "success",
     firstName: mapped.firstName,
     balance: mapped.balance,
     accountPhoneNumber: mapped.accountPhoneNumber,
-    httpStatus: 200,
+    httpStatus: "200",
     requestId,
     traceId
   };
@@ -100,21 +100,11 @@ export async function lookupAccount(
   );
 
   if (!isValidAccountNumber(accountNumber)) {
-    console.warn(
-      JSON.stringify({
-        level: "warn",
-        message: "invalid_account_number",
-        requestId,
-        traceId,
-        accountNumberMasked: maskAccountNumber(accountNumber)
-      })
-    );
-
     return buildFailure(
       "invalid_input",
       "I'm sorry, the number you provided was invalid. The IVR will hang up now.",
       false,
-      400,
+      "400",
       requestId,
       traceId
     );
@@ -134,21 +124,11 @@ export async function lookupAccount(
     );
 
     if (response.status === 404) {
-      console.warn(
-        JSON.stringify({
-          level: "warn",
-          message: "account_not_found",
-          requestId,
-          traceId,
-          accountNumberMasked: maskAccountNumber(accountNumber)
-        })
-      );
-
       return buildFailure(
         "not_found",
         "I'm sorry, we could not find an account with that number. Please check the number and try again.",
         false,
-        404,
+        "404",
         requestId,
         traceId
       );
@@ -165,47 +145,13 @@ export async function lookupAccount(
         })
       );
 
-      return buildFailure(
-        "upstream_error",
-        "We're sorry, we could not complete your request right now.",
-        true,
-        502,
-        requestId,
-        traceId
-      );
+      return buildFailure("upstream_error", "We're sorry, we could not complete your request right now.", true, "502", requestId, traceId);
     }
 
     const payload = (await response.json()) as AccountLookupApiResponse;
 
-    console.log(
-      JSON.stringify({
-        level: "info",
-        message: "account_lookup_success",
-        requestId,
-        traceId,
-        hasFirstName: Boolean(payload.firstName),
-        hasBalance: payload.balance !== undefined && payload.balance !== null
-      })
-    );
-
     return buildSuccess(payload, requestId, traceId);
   } catch {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        message: "account_lookup_exception",
-        requestId,
-        traceId
-      })
-    );
-
-    return buildFailure(
-      "upstream_error",
-      "We're sorry, we could not complete your request right now.",
-      true,
-      504,
-      requestId,
-      traceId
-    );
+    return buildFailure("upstream_error", "We're sorry, we could not complete your request right now.", true, "504", requestId, traceId);
   }
 }

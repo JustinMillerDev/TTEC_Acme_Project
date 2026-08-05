@@ -91,16 +91,6 @@ export async function generateVanityResult(
   const requestId = normalized.requestId;
   const traceId = normalized.traceId;
 
-  console.log(
-    JSON.stringify({
-      level: "info",
-      message: "connect_payload_received_lambda_b",
-      requestId,
-      traceId,
-      payload: event
-    })
-  );
-
   const accountPhoneNumber = normalizePhoneNumber(normalized.accountPhoneNumber);
 
   console.log(
