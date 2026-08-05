@@ -1,10 +1,23 @@
-export interface ConnectVanityGeneratorEvent {
-  accountPhoneNumber: string;
-  callerNumber?: string;
-  requestId?: string;
-  traceId?: string;
-  contactId?: string;
-  instanceId?: string;
+import { ConnectInvocationContext } from "../../shared/connect-types";
+
+export interface ConnectVanityGeneratorEvent extends ConnectInvocationContext {
+  accountPhoneNumber?: string;
+  Name?: string;
+  Details?: {
+    Parameters?: {
+      accountPhoneNumber?: string;
+    };
+    ContactData?: {
+      ContactId?: string;
+      InitialContactId?: string;
+      CustomerEndpoint?: {
+        Address?: string;
+      };
+      Attributes?: {
+        accountPhoneNumber?: string;
+      };
+    };
+  };
 }
 
 export interface VanityCandidateScore {
@@ -23,25 +36,31 @@ export interface VanityCandidate {
 }
 
 export interface VanityGeneratorSuccessPayload {
-  ok: true;
+  ok: "true";
   status: "success";
   sourcePhoneNumber: string;
   accountPhoneNumber: string;
-  top3VanityNumbers: string[];
-  top5VanityNumbers: string[];
-  persisted: true;
-  httpStatus: 200;
+  vanityOption1: string;
+  vanityOption2: string;
+  vanityOption3: string;
+  returnedOptionCount: string;
+  persisted: "true";
+  httpStatus: "200";
   requestId?: string;
   traceId?: string;
 }
 
 export interface VanityGeneratorFailurePayload {
-  ok: false;
+  ok: "false";
   status: "invalid_input" | "no_candidates" | "persistence_error";
-  message: string;
-  retryable: boolean;
-  persisted: false;
-  httpStatus: 400 | 422 | 500;
+  errorCode: "invalid_input" | "no_candidates" | "persistence_error";
+  retryable: "true" | "false";
+  persisted: "false";
+  httpStatus: "400" | "422" | "500";
+  vanityOption1: string;
+  vanityOption2: string;
+  vanityOption3: string;
+  returnedOptionCount: "0";
   requestId?: string;
   traceId?: string;
 }

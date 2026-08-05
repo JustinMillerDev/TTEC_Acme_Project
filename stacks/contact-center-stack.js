@@ -38,9 +38,11 @@ const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const aws_cdk_lib_1 = require("aws-cdk-lib");
 const connect = __importStar(require("aws-cdk-lib/aws-connect"));
+const cloudwatch = __importStar(require("aws-cdk-lib/aws-cloudwatch"));
 const aws_iam_1 = require("aws-cdk-lib/aws-iam");
 const aws_lambda_1 = require("aws-cdk-lib/aws-lambda");
 const aws_lambda_nodejs_1 = require("aws-cdk-lib/aws-lambda-nodejs");
+const logs = __importStar(require("aws-cdk-lib/aws-logs"));
 const aws_dynamodb_1 = require("aws-cdk-lib/aws-dynamodb");
 class ContactCenterStack extends aws_cdk_lib_1.Stack {
     lambdaA;
@@ -63,6 +65,7 @@ class ContactCenterStack extends aws_cdk_lib_1.Stack {
             removalPolicy: aws_cdk_lib_1.RemovalPolicy.DESTROY
         });
         this.lambdaA = new aws_lambda_nodejs_1.NodejsFunction(this, "LambdaAAccountLookup", {
+            functionName: "acme-lambda-a-account-lookup",
             runtime: aws_lambda_1.Runtime.NODEJS_24_X,
             entry: path.join(__dirname, "lambda-A", "src", "handler.ts"),
             handler: "handler",
@@ -83,7 +86,13 @@ class ContactCenterStack extends aws_cdk_lib_1.Stack {
             sourceArn: props.connectInstanceArn,
             action: "lambda:InvokeFunction"
         });
+        new logs.LogGroup(this, "LambdaALogGroup", {
+            logGroupName: `/aws/lambda/${this.lambdaA.functionName}`,
+            retention: logs.RetentionDays.ONE_MONTH,
+            removalPolicy: aws_cdk_lib_1.RemovalPolicy.DESTROY
+        });
         this.lambdaB = new aws_lambda_nodejs_1.NodejsFunction(this, "LambdaBVanityGenerator", {
+            functionName: "acme-lambda-b-vanity-generator",
             runtime: aws_lambda_1.Runtime.NODEJS_24_X,
             entry: path.join(__dirname, "lambda-B", "src", "handler.ts"),
             handler: "handler",
@@ -104,14 +113,19 @@ class ContactCenterStack extends aws_cdk_lib_1.Stack {
             sourceArn: props.connectInstanceArn,
             action: "lambda:InvokeFunction"
         });
+        new logs.LogGroup(this, "LambdaBLogGroup", {
+            logGroupName: `/aws/lambda/${this.lambdaB.functionName}`,
+            retention: logs.RetentionDays.ONE_MONTH,
+            removalPolicy: aws_cdk_lib_1.RemovalPolicy.DESTROY
+        });
         this.vanityResultsTable.grantWriteData(this.lambdaB);
         const lambdaAAssociation = new connect.CfnIntegrationAssociation(this, "LambdaAConnectAssociation", {
-            instanceId: props.connectInstanceId,
+            instanceId: props.connectInstanceArn,
             integrationArn: this.lambdaA.functionArn,
             integrationType: "LAMBDA_FUNCTION"
         });
         const lambdaBAssociation = new connect.CfnIntegrationAssociation(this, "LambdaBConnectAssociation", {
-            instanceId: props.connectInstanceId,
+            instanceId: props.connectInstanceArn,
             integrationArn: this.lambdaB.functionArn,
             integrationType: "LAMBDA_FUNCTION"
         });
@@ -122,13 +136,46 @@ class ContactCenterStack extends aws_cdk_lib_1.Stack {
             type: "CONTACT_FLOW",
             state: "ACTIVE",
             description: "Source-controlled starter customer flow for Acme Financial Services.",
-            content: aws_cdk_lib_1.Fn.sub(contactFlowTemplate, {
-                LambdaAArn: this.lambdaA.functionArn,
-                LambdaBArn: this.lambdaB.functionArn
-            })
+            content: contactFlowTemplate
         });
-        this.customerContactFlow.addDependency(lambdaAAssociation);
-        this.customerContactFlow.addDependency(lambdaBAssociation);
+        this.customerContactFlow.addResourceDependency(lambdaAAssociation);
+        this.customerContactFlow.addResourceDependency(lambdaBAssociation);
+        new cloudwatch.Alarm(this, "LambdaAErrorsAlarm", {
+            metric: this.lambdaA.metricErrors({ period: aws_cdk_lib_1.Duration.minutes(5), statistic: "sum" }),
+            threshold: 1,
+            evaluationPeriods: 1,
+            datapointsToAlarm: 1,
+            comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+            treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+            alarmDescription: "Lambda A has one or more errors in a 5-minute period."
+        });
+        new cloudwatch.Alarm(this, "LambdaBErrorsAlarm", {
+            metric: this.lambdaB.metricErrors({ period: aws_cdk_lib_1.Duration.minutes(5), statistic: "sum" }),
+            threshold: 1,
+            evaluationPeriods: 1,
+            datapointsToAlarm: 1,
+            comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+            treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+            alarmDescription: "Lambda B has one or more errors in a 5-minute period."
+        });
+        new cloudwatch.Alarm(this, "LambdaAHighDurationAlarm", {
+            metric: this.lambdaA.metricDuration({ period: aws_cdk_lib_1.Duration.minutes(5), statistic: "p99" }),
+            threshold: 5000,
+            evaluationPeriods: 1,
+            datapointsToAlarm: 1,
+            comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+            treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+            alarmDescription: "Lambda A p99 duration is approaching timeout."
+        });
+        new cloudwatch.Alarm(this, "LambdaBHighDurationAlarm", {
+            metric: this.lambdaB.metricDuration({ period: aws_cdk_lib_1.Duration.minutes(5), statistic: "p99" }),
+            threshold: 3000,
+            evaluationPeriods: 1,
+            datapointsToAlarm: 1,
+            comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+            treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+            alarmDescription: "Lambda B p99 duration is approaching timeout."
+        });
     }
 }
 exports.ContactCenterStack = ContactCenterStack;

@@ -13,7 +13,8 @@ vi.mock("@aws-sdk/lib-dynamodb", () => ({
   PutCommand: vi.fn((input) => input)
 }));
 
-import { generateVanityCandidates, handler } from "../src/handler";
+import { handler } from "../src/handler";
+import { generateVanityCandidates } from "../src/vanity-scoring";
 
 afterEach(() => {
   sendMock.mockReset();
@@ -21,6 +22,42 @@ afterEach(() => {
 });
 
 describe("Lambda B handler", () => {
+  it("accepts Connect ContactFlowEvent payload shape", async () => {
+    sendMock.mockResolvedValue({});
+
+    const result = await handler({
+      Name: "ContactFlowEvent",
+      Details: {
+        ContactData: {
+          ContactId: "contact-1",
+          InitialContactId: "initial-1",
+          CustomerEndpoint: {
+            Address: "+14103008495"
+          },
+          Attributes: {
+            accountPhoneNumber: "+18007877678"
+          }
+        },
+        Parameters: {}
+      }
+    });
+
+    expect(result).toEqual({
+      ok: "true",
+      status: "success",
+      sourcePhoneNumber: "8007877678",
+      accountPhoneNumber: "8007877678",
+      vanityOption1: "800-SUP-PORT",
+      vanityOption2: "800-787-PORT",
+      vanityOption3: "800-787-SORT",
+      returnedOptionCount: "3",
+      persisted: "true",
+      httpStatus: "200",
+      requestId: "contact-1",
+      traceId: "initial-1"
+    });
+  });
+
   it("rejects invalid phone input", async () => {
     const result = await handler({
       accountPhoneNumber: "55512",
@@ -29,12 +66,16 @@ describe("Lambda B handler", () => {
     });
 
     expect(result).toEqual({
-      ok: false,
+      ok: "false",
       status: "invalid_input",
-      message: "We're sorry, we could not generate vanity options from the account phone number on file.",
-      retryable: false,
-      persisted: false,
-      httpStatus: 400,
+      errorCode: "invalid_input",
+      retryable: "false",
+      persisted: "false",
+      httpStatus: "400",
+      vanityOption1: "none",
+      vanityOption2: "none",
+      vanityOption3: "none",
+      returnedOptionCount: "0",
       requestId: "req-1",
       traceId: "trace-1"
     });
@@ -59,12 +100,16 @@ describe("Lambda B handler", () => {
     });
 
     expect(result).toEqual({
-      ok: false,
+      ok: "false",
       status: "no_candidates",
-      message: "We could not find high-quality vanity options for the phone number on file.",
-      retryable: false,
-      persisted: false,
-      httpStatus: 422,
+      errorCode: "no_candidates",
+      retryable: "false",
+      persisted: "false",
+      httpStatus: "422",
+      vanityOption1: "none",
+      vanityOption2: "none",
+      vanityOption3: "none",
+      returnedOptionCount: "0",
       requestId: "req-2",
       traceId: "trace-2"
     });
@@ -81,19 +126,16 @@ describe("Lambda B handler", () => {
     });
 
     expect(result).toEqual({
-      ok: true,
+      ok: "true",
       status: "success",
       sourcePhoneNumber: "8007877678",
       accountPhoneNumber: "8007877678",
-      top3VanityNumbers: ["800-SUP-PORT", "800-787-PORT", "800-787-SORT"],
-      top5VanityNumbers: [
-        "800-SUP-PORT",
-        "800-787-PORT",
-        "800-787-SORT",
-        "800-SUP-7678"
-      ],
-      persisted: true,
-      httpStatus: 200,
+      vanityOption1: "800-SUP-PORT",
+      vanityOption2: "800-787-PORT",
+      vanityOption3: "800-787-SORT",
+      returnedOptionCount: "3",
+      persisted: "true",
+      httpStatus: "200",
       requestId: "req-3",
       traceId: "trace-3"
     });
@@ -141,12 +183,16 @@ describe("Lambda B handler", () => {
     });
 
     expect(result).toEqual({
-      ok: false,
+      ok: "false",
       status: "persistence_error",
-      message: "We found vanity options but could not save them right now.",
-      retryable: true,
-      persisted: false,
-      httpStatus: 500,
+      errorCode: "persistence_error",
+      retryable: "true",
+      persisted: "false",
+      httpStatus: "500",
+      vanityOption1: "none",
+      vanityOption2: "none",
+      vanityOption3: "none",
+      returnedOptionCount: "0",
       requestId: "req-4",
       traceId: "trace-4"
     });

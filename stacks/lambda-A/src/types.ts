@@ -1,10 +1,24 @@
-export interface ConnectAccountLookupEvent {
-  accountNumber: string;
-  callerNumber?: string;
-  requestId?: string;
-  traceId?: string;
-  contactId?: string;
-  instanceId?: string;
+import { ConnectInvocationContext, ConnectResultContext } from "../../shared/connect-types";
+
+export interface ConnectAccountLookupEvent extends ConnectInvocationContext {
+  accountNumber?: string;
+  Name?: string;
+  Details?: {
+    Parameters?: {
+      accountNumber?: string;
+    };
+    ContactData?: {
+      ContactId?: string;
+      InitialContactId?: string;
+      InstanceARN?: string;
+      CustomerEndpoint?: {
+        Address?: string;
+      };
+      Attributes?: {
+        accountNumber?: string;
+      };
+    };
+  };
 }
 
 export interface AccountLookupSuccessPayload {

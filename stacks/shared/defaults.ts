@@ -1,0 +1,8 @@
+export const DEFAULT_ACCOUNT_API_BASE_URL = "https://d3ot99cmewuv1b.cloudfront.net";
+export const DEFAULT_ACCOUNT_API_TIMEOUT_MS = 2500;
+export const DEFAULT_RESULTS_TABLE_NAME = "VanityResults";
+export const DEFAULT_RESULTS_TTL_HOURS = 24;
+export const DEFAULT_VANITY_STRATEGY_VERSION = "v1";
+export const DEFAULT_CONNECT_INSTANCE_ARN =
+  "arn:aws:connect:us-west-2:111111111111:instance/00000000-0000-0000-0000-000000000000";
+export const DEFAULT_CONNECT_INSTANCE_ID = "00000000-0000-0000-0000-000000000000";

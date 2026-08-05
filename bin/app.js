@@ -35,16 +35,32 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 const cdk = __importStar(require("aws-cdk-lib"));
 const contact_center_stack_1 = require("../stacks/contact-center-stack");
+const defaults_1 = require("../stacks/shared/defaults");
 const app = new cdk.App();
 const account = process.env.CDK_DEFAULT_ACCOUNT;
 const region = process.env.CDK_DEFAULT_REGION;
+const connectInstanceArn = process.env.CONNECT_INSTANCE_ARN ?? defaults_1.DEFAULT_CONNECT_INSTANCE_ARN;
+const connectInstanceId = process.env.CONNECT_INSTANCE_ID ?? defaults_1.DEFAULT_CONNECT_INSTANCE_ID;
+function assertValidConnectConfiguration(instanceArn, instanceId) {
+    const arnPattern = /^arn:aws:connect:[a-z0-9-]+:\d{12}:instance\/[0-9a-f-]{36}$/;
+    const idPattern = /^[0-9a-f-]{36}$/;
+    if (instanceArn === defaults_1.DEFAULT_CONNECT_INSTANCE_ARN || instanceId === defaults_1.DEFAULT_CONNECT_INSTANCE_ID) {
+        throw new Error("Set CONNECT_INSTANCE_ARN and CONNECT_INSTANCE_ID to real values before synth/deploy.");
+    }
+    if (!arnPattern.test(instanceArn)) {
+        throw new Error("CONNECT_INSTANCE_ARN is invalid. Expected an Amazon Connect instance ARN.");
+    }
+    if (!idPattern.test(instanceId)) {
+        throw new Error("CONNECT_INSTANCE_ID is invalid. Expected a UUID-style instance ID.");
+    }
+}
+assertValidConnectConfiguration(connectInstanceArn, connectInstanceId);
 new contact_center_stack_1.ContactCenterStack(app, "ContactCenterStack", {
     env: {
         account,
         region
     },
-    apiBaseUrl: process.env.API_BASE_URL ?? "https://d3ot99cmewuv1b.cloudfront.net",
-    connectInstanceArn: process.env.CONNECT_INSTANCE_ARN ??
-        "arn:aws:connect:us-west-2:111111111111:instance/00000000-0000-0000-0000-000000000000",
-    connectInstanceId: process.env.CONNECT_INSTANCE_ID ?? "00000000-0000-0000-0000-000000000000"
+    apiBaseUrl: process.env.API_BASE_URL ?? defaults_1.DEFAULT_ACCOUNT_API_BASE_URL,
+    connectInstanceArn,
+    connectInstanceId
 });

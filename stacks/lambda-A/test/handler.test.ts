@@ -7,6 +7,50 @@ afterEach(() => {
 });
 
 describe("Lambda A handler", () => {
+  it("accepts Connect ContactFlowEvent payload shape", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            accountNumber: "108",
+            balance: "98.15",
+            firstName: "Maya",
+            phoneNumber: "5558675309"
+          }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        )
+      )
+    );
+
+    const result = await handler({
+      Name: "ContactFlowEvent",
+      Details: {
+        ContactData: {
+          ContactId: "contact-1",
+          InitialContactId: "initial-1",
+          Attributes: {
+            accountNumber: "108"
+          }
+        },
+        Parameters: {
+          accountNumber: "108"
+        }
+      }
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      status: "success",
+      firstName: "Maya",
+      balance: "98.15",
+      accountPhoneNumber: "5558675309",
+      httpStatus: 200,
+      requestId: "contact-1",
+      traceId: "initial-1"
+    });
+  });
+
   it("rejects invalid account input", async () => {
     const result = await handler({
       accountNumber: "12",
