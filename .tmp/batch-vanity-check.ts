@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 const accounts = [
-  '108','123','127','132','145','148','152','154','164','175','180','187','198','201','206','219','237','241','246','253','263','269','271','285','293','302','310','318','333','347','350','358','365','376','396','401','406','419','429','451','461','469','474','487','490','508','516','526','528','534','542','551','563','572','583','589','594','602','615','631','640','642','653','667','672','678','694','697','706','714','715','729','731','739','745','748','760','783','805','817','820','831','839','847','857','863','869','871','876','891','902','918','926','934','942','946','954','958','975','983'
+  '108','123','127','132','145','148','152','154','164','175'
 ];
 
 const apiBaseUrl = 'https://d3ot99cmewuv1b.cloudfront.net';
@@ -22,6 +22,12 @@ const results: Array<{
   vanityOption1?: string;
   vanityOption2?: string;
   vanityOption3?: string;
+  top1CandidateClass?: string;
+  top1QualityTier?: string;
+  top1Score?: number;
+  top1HasDigit?: boolean;
+  fallbackOptionsInTop3?: number;
+  highQualityOptionsInTop3?: number;
   error?: string;
 }> = [];
 
@@ -50,7 +56,10 @@ async function main() {
         continue;
       }
 
-      const top3 = candidates.slice(0, 3).map((candidate) => candidate.vanityNumber);
+      const top3Candidates = candidates.slice(0, 3);
+      const top3 = top3Candidates.map((candidate) => candidate.vanityNumber);
+      const top1 = top3Candidates[0];
+
       results.push({
         accountNumber,
         status: 'success',
@@ -58,7 +67,13 @@ async function main() {
         vanityCount: top3.length,
         vanityOption1: top3[0] ?? 'none',
         vanityOption2: top3[1] ?? 'none',
-        vanityOption3: top3[2] ?? 'none'
+        vanityOption3: top3[2] ?? 'none',
+        top1CandidateClass: top1?.candidateClass,
+        top1QualityTier: top1?.qualityTier,
+        top1Score: top1?.score.total,
+        top1HasDigit: /\d/.test(top1?.vanityNumber ?? ''),
+        fallbackOptionsInTop3: top3Candidates.filter((candidate) => candidate.candidateClass === 'fallback').length,
+        highQualityOptionsInTop3: top3Candidates.filter((candidate) => candidate.qualityTier === 'high').length
       });
     } catch (error) {
       results.push({
@@ -70,8 +85,47 @@ async function main() {
   }
 
   const vanityAccounts = results.filter((entry) => entry.status === 'success');
+  const total = results.length;
+  const success = vanityAccounts.length;
+  const top1HasDigit = vanityAccounts.filter((entry) => entry.top1HasDigit).length;
+  const top1HighQuality = vanityAccounts.filter((entry) => entry.top1QualityTier === 'high').length;
+  const top1ClassBreakdown = vanityAccounts.reduce<Record<string, number>>((accumulator, entry) => {
+    const key = entry.top1CandidateClass ?? 'unknown';
+    accumulator[key] = (accumulator[key] ?? 0) + 1;
+    return accumulator;
+  }, {});
+  const totalFallbackOptionsInTop3 = vanityAccounts.reduce(
+    (sum, entry) => sum + (entry.fallbackOptionsInTop3 ?? 0),
+    0
+  );
+  const totalHighQualityOptionsInTop3 = vanityAccounts.reduce(
+    (sum, entry) => sum + (entry.highQualityOptionsInTop3 ?? 0),
+    0
+  );
+
   const outputPath = path.join(process.cwd(), '.tmp', 'vanity-summary.json');
-  fs.writeFileSync(outputPath, JSON.stringify({ vanityAccounts, results }, null, 2), 'utf8');
+  fs.writeFileSync(
+    outputPath,
+    JSON.stringify(
+      {
+        qualityDashboard: {
+          total,
+          success,
+          top1HasDigit,
+          top1HighQuality,
+          top1ClassBreakdown,
+          totalFallbackOptionsInTop3,
+          totalHighQualityOptionsInTop3,
+          highQualityTop3Rate: Number((totalHighQualityOptionsInTop3 / Math.max(1, success * 3)).toFixed(3))
+        },
+        vanityAccounts,
+        results
+      },
+      null,
+      2
+    ),
+    'utf8'
+  );
   console.log(outputPath);
 }
 

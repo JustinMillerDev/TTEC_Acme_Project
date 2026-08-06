@@ -83,7 +83,16 @@ export class ContactCenterStack extends Stack {
       bundling: {
         minify: true,
         sourceMap: true,
-        target: "es2023"
+        target: "es2023",
+        commandHooks: {
+          beforeInstall: () => [],
+          beforeBundling: () => [],
+          afterBundling: (inputDir: string, outputDir: string) => [
+            `copy /Y "${path.join(inputDir, "stacks", "lambda-B", "src", "vanity-words.json")}" "${path.join(outputDir, "vanity-words.json")}"`,
+            `copy /Y "${path.join(inputDir, "stacks", "lambda-B", "src", "google-10000-english-usa-no-swears-medium.txt")}" "${path.join(outputDir, "google-10000-english-usa-no-swears-medium.txt")}"`,
+            `copy /Y "${path.join(inputDir, "stacks", "lambda-B", "src", "google-10000-english-usa-no-swears-short.txt")}" "${path.join(outputDir, "google-10000-english-usa-no-swears-short.txt")}"`
+          ]
+        }
       }
     });
 

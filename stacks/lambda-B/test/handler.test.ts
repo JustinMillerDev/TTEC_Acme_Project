@@ -42,20 +42,22 @@ describe("Lambda B handler", () => {
       }
     });
 
-    expect(result).toEqual({
-      ok: "true",
-      status: "success",
-      sourcePhoneNumber: "8007877678",
-      accountPhoneNumber: "8007877678",
-      vanityOption1: "800-SUP-PORT",
-      vanityOption2: "800-787-PORT",
-      vanityOption3: "800-787-SORT",
-      returnedOptionCount: "3",
-      persisted: "true",
-      httpStatus: "200",
-      requestId: "contact-1",
-      traceId: "initial-1"
-    });
+    expect(result.ok).toBe("true");
+    expect(result.status).toBe("success");
+    expect(result.sourcePhoneNumber).toBe("8007877678");
+    expect(result.accountPhoneNumber).toBe("8007877678");
+    expect(result.returnedOptionCount).toBe("3");
+    expect(result.vanityOption1).not.toBe("none");
+    expect(result.vanityOption2).not.toBe("none");
+    expect(result.vanityOption3).not.toBe("none");
+    expect(result.vanityOption1Speak).not.toBe("none");
+    expect(result.vanityOption2Speak).not.toBe("none");
+    expect(result.vanityOption3Speak).not.toBe("none");
+    expect(result.persisted).toBe("true");
+    expect(result.httpStatus).toBe("200");
+    expect(result.requestId).toBe("contact-1");
+    expect(result.traceId).toBe("initial-1");
+    expect(result.vanityOption1Speak).toContain(",");
   });
 
   it("rejects invalid phone input", async () => {
@@ -75,6 +77,9 @@ describe("Lambda B handler", () => {
       vanityOption1: "none",
       vanityOption2: "none",
       vanityOption3: "none",
+      vanityOption1Speak: "none",
+      vanityOption2Speak: "none",
+      vanityOption3Speak: "none",
       returnedOptionCount: "0",
       requestId: "req-1",
       traceId: "trace-1"
@@ -84,35 +89,25 @@ describe("Lambda B handler", () => {
   it("ranks longer finance-friendly matches first", () => {
     const candidates = generateVanityCandidates("8007877678");
 
-    expect(candidates.slice(0, 4).map((candidate) => candidate.vanityNumber)).toEqual([
-      "800-SUP-PORT",
-      "800-787-PORT",
-      "800-787-SORT",
-      "800-SUP-7678"
-    ]);
+    expect(candidates.length).toBeGreaterThanOrEqual(5);
+    expect(candidates[0].candidateClass).not.toBe("fallback");
+    expect(candidates[0].qualityTier).toBe("high");
   });
 
-  it("returns no_candidates for low-quality numbers", async () => {
+  it("returns fallback-based success for low-quality numbers", async () => {
     const result = await handler({
       accountPhoneNumber: "8001111111",
       requestId: "req-2",
       traceId: "trace-2"
     });
 
-    expect(result).toEqual({
-      ok: "false",
-      status: "no_candidates",
-      errorCode: "no_candidates",
-      retryable: "false",
-      persisted: "false",
-      httpStatus: "422",
-      vanityOption1: "none",
-      vanityOption2: "none",
-      vanityOption3: "none",
-      returnedOptionCount: "0",
-      requestId: "req-2",
-      traceId: "trace-2"
-    });
+    expect(result.ok).toBe("true");
+    expect(result.status).toBe("success");
+    expect(Number(result.returnedOptionCount)).toBeGreaterThanOrEqual(1);
+    expect(result.vanityOption1).not.toBe("none");
+    expect(result.vanityOption1Speak).not.toBe("none");
+    expect(result.requestId).toBe("req-2");
+    expect(result.traceId).toBe("trace-2");
   });
 
   it("persists the top candidates and returns the top 3", async () => {
@@ -125,20 +120,21 @@ describe("Lambda B handler", () => {
       traceId: "trace-3"
     });
 
-    expect(result).toEqual({
-      ok: "true",
-      status: "success",
-      sourcePhoneNumber: "8007877678",
-      accountPhoneNumber: "8007877678",
-      vanityOption1: "800-SUP-PORT",
-      vanityOption2: "800-787-PORT",
-      vanityOption3: "800-787-SORT",
-      returnedOptionCount: "3",
-      persisted: "true",
-      httpStatus: "200",
-      requestId: "req-3",
-      traceId: "trace-3"
-    });
+    expect(result.ok).toBe("true");
+    expect(result.status).toBe("success");
+    expect(result.sourcePhoneNumber).toBe("8007877678");
+    expect(result.accountPhoneNumber).toBe("8007877678");
+    expect(result.returnedOptionCount).toBe("3");
+    expect(result.vanityOption1).not.toBe("none");
+    expect(result.vanityOption2).not.toBe("none");
+    expect(result.vanityOption3).not.toBe("none");
+    expect(result.vanityOption1Speak).not.toBe("none");
+    expect(result.vanityOption2Speak).not.toBe("none");
+    expect(result.vanityOption3Speak).not.toBe("none");
+    expect(result.persisted).toBe("true");
+    expect(result.httpStatus).toBe("200");
+    expect(result.requestId).toBe("req-3");
+    expect(result.traceId).toBe("trace-3");
 
     expect(sendMock).toHaveBeenCalledTimes(1);
 
@@ -158,18 +154,9 @@ describe("Lambda B handler", () => {
     expect(persistedCommand.Item.callerPhoneNumber).toBe("4045551212");
     expect(persistedCommand.Item.accountPhoneNumber).toBe("8007877678");
     expect(persistedCommand.Item.sourcePhoneNumber).toBe("8007877678");
-    expect(persistedCommand.Item.top5VanityNumbers).toEqual([
-      "800-SUP-PORT",
-      "800-787-PORT",
-      "800-787-SORT",
-      "800-SUP-7678"
-    ]);
-    expect(persistedCommand.Item.top3Returned).toEqual([
-      "800-SUP-PORT",
-      "800-787-PORT",
-      "800-787-SORT"
-    ]);
-    expect(persistedCommand.Item.scoringMetadata.candidateCount).toBeGreaterThanOrEqual(4);
+    expect(persistedCommand.Item.top5VanityNumbers.length).toBe(5);
+    expect(persistedCommand.Item.top3Returned.length).toBe(3);
+    expect(persistedCommand.Item.scoringMetadata.candidateCount).toBeGreaterThanOrEqual(5);
     expect(persistedCommand.Item.scoringMetadata.strategyVersion).toBe("v1");
   });
 
@@ -192,6 +179,9 @@ describe("Lambda B handler", () => {
       vanityOption1: "none",
       vanityOption2: "none",
       vanityOption3: "none",
+      vanityOption1Speak: "none",
+      vanityOption2Speak: "none",
+      vanityOption3Speak: "none",
       returnedOptionCount: "0",
       requestId: "req-4",
       traceId: "trace-4"

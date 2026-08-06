@@ -16,6 +16,24 @@ interface NormalizedVanityInput {
   traceId?: string;
 }
 
+function toSpeakFriendlyVanityOption(option: string): string {
+  if (!option || option === "none") {
+    return "none";
+  }
+
+  const alphanumericCharacters = option
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .split("")
+    .filter((character) => /^[A-Z0-9]$/.test(character));
+
+  if (alphanumericCharacters.length === 0) {
+    return "none";
+  }
+
+  return alphanumericCharacters.join(", ");
+}
+
 function normalizeVanityInput(event: ConnectVanityGeneratorEvent): NormalizedVanityInput {
   const accountPhoneNumber =
     event.accountPhoneNumber ??
@@ -53,6 +71,9 @@ function buildFailure(
     vanityOption1: "none",
     vanityOption2: "none",
     vanityOption3: "none",
+    vanityOption1Speak: "none",
+    vanityOption2Speak: "none",
+    vanityOption3Speak: "none",
     returnedOptionCount: "0",
     requestId,
     traceId
@@ -67,15 +88,21 @@ function buildSuccess(
 ): VanityGeneratorSuccessPayload {
   const top5VanityNumbers = candidates.slice(0, 5).map((candidate) => candidate.vanityNumber);
   const top3VanityNumbers = top5VanityNumbers.slice(0, 3);
+  const vanityOption1 = top3VanityNumbers[0] ?? "none";
+  const vanityOption2 = top3VanityNumbers[1] ?? "none";
+  const vanityOption3 = top3VanityNumbers[2] ?? "none";
 
   return {
     ok: "true",
     status: "success",
     sourcePhoneNumber: accountPhoneNumber,
     accountPhoneNumber,
-    vanityOption1: top3VanityNumbers[0] ?? "none",
-    vanityOption2: top3VanityNumbers[1] ?? "none",
-    vanityOption3: top3VanityNumbers[2] ?? "none",
+    vanityOption1,
+    vanityOption2,
+    vanityOption3,
+    vanityOption1Speak: toSpeakFriendlyVanityOption(vanityOption1),
+    vanityOption2Speak: toSpeakFriendlyVanityOption(vanityOption2),
+    vanityOption3Speak: toSpeakFriendlyVanityOption(vanityOption3),
     returnedOptionCount: String(top3VanityNumbers.length),
     persisted: "true",
     httpStatus: "200",

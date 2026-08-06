@@ -28,10 +28,15 @@ export interface VanityCandidateScore {
   total: number;
 }
 
+export type VanityCandidateClass = "priority_word" | "secondary_word" | "mixed_phrase" | "fallback";
+export type VanityQualityTier = "high" | "low";
+
 export interface VanityCandidate {
   vanityNumber: string;
   word: string;
   wordStartIndex: number;
+  candidateClass: VanityCandidateClass;
+  qualityTier: VanityQualityTier;
   score: VanityCandidateScore;
 }
 
@@ -43,6 +48,9 @@ export interface VanityGeneratorSuccessPayload {
   vanityOption1: string;
   vanityOption2: string;
   vanityOption3: string;
+  vanityOption1Speak: string;
+  vanityOption2Speak: string;
+  vanityOption3Speak: string;
   returnedOptionCount: string;
   persisted: "true";
   httpStatus: "200";
@@ -60,6 +68,9 @@ export interface VanityGeneratorFailurePayload {
   vanityOption1: string;
   vanityOption2: string;
   vanityOption3: string;
+  vanityOption1Speak: string;
+  vanityOption2Speak: string;
+  vanityOption3Speak: string;
   returnedOptionCount: "0";
   requestId?: string;
   traceId?: string;

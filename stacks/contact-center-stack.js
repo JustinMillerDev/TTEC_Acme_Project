@@ -78,7 +78,14 @@ class ContactCenterStack extends aws_cdk_lib_1.Stack {
             bundling: {
                 minify: true,
                 sourceMap: true,
-                target: "es2023"
+                target: "es2023",
+                commandHooks: {
+                    beforeInstall: () => [],
+                    beforeBundling: () => [],
+                    afterBundling: (inputDir, outputDir) => [
+                        `cp ${inputDir}/stacks/lambda-B/src/google-10000-english-usa-no-swears-medium.txt ${outputDir}/google-10000-english-usa-no-swears-medium.txt`
+                    ]
+                }
             }
         });
         this.lambdaA.addPermission("AllowConnectInvokeLambdaA", {
