@@ -1,29 +1,43 @@
-export interface ConnectAccountLookupEvent {
-  accountNumber: string;
-  callerNumber?: string;
-  requestId?: string;
-  traceId?: string;
-  contactId?: string;
-  instanceId?: string;
+import { ConnectInvocationContext, ConnectResultContext } from "../../shared/connect-types";
+
+export interface ConnectAccountLookupEvent extends ConnectInvocationContext {
+  accountNumber?: string;
+  Name?: string;
+  Details?: {
+    Parameters?: {
+      accountNumber?: string;
+    };
+    ContactData?: {
+      ContactId?: string;
+      InitialContactId?: string;
+      InstanceARN?: string;
+      CustomerEndpoint?: {
+        Address?: string;
+      };
+      Attributes?: {
+        accountNumber?: string;
+      };
+    };
+  };
 }
 
 export interface AccountLookupSuccessPayload {
-  ok: true;
+  ok: "true";
   status: "success";
   firstName: string;
   balance: string;
   accountPhoneNumber: string;
-  httpStatus: 200;
+  httpStatus: "200";
   requestId?: string;
   traceId?: string;
 }
 
 export interface AccountLookupFailurePayload {
-  ok: false;
+  ok: "false";
   status: "invalid_input" | "not_found" | "upstream_error";
   message: string;
-  retryable: boolean;
-  httpStatus: 400 | 404 | 502 | 504;
+  retryable: "true" | "false";
+  httpStatus: "400" | "404" | "502" | "504";
   requestId?: string;
   traceId?: string;
 }

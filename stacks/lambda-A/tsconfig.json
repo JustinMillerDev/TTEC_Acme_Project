@@ -6,13 +6,13 @@
     "ignoreDeprecations": "6.0",
     "lib": ["ES2023", "DOM"],
     "outDir": "dist",
-    "rootDir": ".",
+    "rootDir": "..",
     "strict": true,
     "noEmitOnError": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "include": ["src/**/*.ts", "test/**/*.ts", "../shared/**/*.ts"],
   "exclude": ["dist", "node_modules"]
 }
