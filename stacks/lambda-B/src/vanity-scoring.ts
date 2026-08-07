@@ -593,8 +593,8 @@ export function generateVanityCandidates(phoneNumber: string): VanityCandidate[]
 
   const ranked = [
     ...sortCandidates(highQualityNonFallback),
-    ...sortCandidates(fallbackCandidates),
-    ...sortCandidates(lowQualityNonFallback)
+    ...sortCandidates(lowQualityNonFallback),
+    ...sortCandidates(fallbackCandidates)
   ];
 
   return enforceTop3Composition(dedupePreservingOrder(ranked));

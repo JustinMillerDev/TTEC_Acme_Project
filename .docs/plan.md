@@ -299,33 +299,33 @@ Known API resources:
 ### 17.1 Phase 2 Implementation Checklist
 Use this checklist to move through the build phase in order.
 
-- [ ] Create the Lambda A project structure.
-- [ ] Implement account-number validation in Lambda A.
-- [ ] Call GET /allAccountNumbers during Lambda A test runs to confirm the account list format.
-- [ ] Call GET /accountLookup?accountNumber={id} and verify the success response shape.
-- [ ] Confirm invalid account numbers return HTTP 404 and map to the not-found branch.
-- [ ] Confirm malformed account input is blocked before the API call.
-- [ ] Add Lambda A logging and error mapping for success, not-found, timeout, and 5xx cases.
-- [ ] Build and test Lambda A locally or through Postman-assisted verification.
-- [ ] Create the Lambda B project structure.
-- [ ] Implement vanity candidate generation using keypad rules.
-- [ ] Implement the prohibited-terms filter before scoring and persistence.
-- [ ] Rank candidates and keep the top 5 for storage and top 3 for caller output.
-- [ ] Write the DynamoDB persistence logic for VanityResults.
-- [ ] Confirm Lambda B handles empty or low-quality candidate sets gracefully.
-- [ ] Add Lambda B logging and trace IDs.
-- [ ] Build the Amazon Connect contact flow shell.
-- [ ] Add the account input block and retry behavior.
-- [ ] Add the Lambda A invocation and success/error branches.
-- [ ] Add the Lambda B invocation and success/error branches.
-- [ ] Add the final spoken prompts and exit path.
-- [ ] Deploy the flow to the claimed phone number.
-- [ ] Package the stack in CDK.
-- [ ] Verify the deploy-time inputs are limited to the approved set.
-- [ ] Run an end-to-end test call from the claimed phone number.
-- [ ] Confirm logs, DynamoDB writes, and the final caller experience match the plan.
-- [ ] Capture the Connect screenshot, test-call proof, and log evidence.
-- [ ] Update the docs bundle with any implementation notes or shortcuts taken.
+- [x] Create the Lambda A project structure.
+- [x] Implement account-number validation in Lambda A.
+- [x] Call GET /allAccountNumbers during Lambda A test runs to confirm the account list format.
+- [x] Call GET /accountLookup?accountNumber={id} and verify the success response shape.
+- [x] Confirm invalid account numbers return HTTP 404 and map to the not-found branch.
+- [x] Confirm malformed account input is blocked before the API call.
+- [x] Add Lambda A logging and error mapping for success, not-found, timeout, and 5xx cases.
+- [x] Build and test Lambda A locally or through Postman-assisted verification.
+- [x ] Create the Lambda B project structure.
+- [x] Implement vanity candidate generation using keypad rules.
+- [x] Implement the prohibited-terms filter before scoring and persistence.
+- [x] Rank candidates and keep the top 5 for storage and top 3 for caller output.
+- [x] Write the DynamoDB persistence logic for VanityResults.
+- [x] Confirm Lambda B handles empty or low-quality candidate sets gracefully.
+- [x] Add Lambda B logging and trace IDs.
+- [x] Build the Amazon Connect contact flow shell.
+- [x] Add the account input block and retry behavior.
+- [x] Add the Lambda A invocation and success/error branches.
+- [x] Add the Lambda B invocation and success/error branches.
+- [x] Add the final spoken prompts and exit path.
+- [x] Deploy the flow to the claimed phone number.
+- [x] Package the stack in CDK.
+- [x] Verify the deploy-time inputs are limited to the approved set.
+- [x] Run an end-to-end test call from the claimed phone number.
+- [x] Confirm logs, DynamoDB writes, and the final caller experience match the plan.
+- [x] Capture the Connect screenshot, test-call proof, and log evidence.
+- [x] Update the docs bundle with any implementation notes or shortcuts taken.
 
 ## 18. Bonus MCP Concept (Reviewer Experience)
 Goal:

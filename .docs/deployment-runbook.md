@@ -98,12 +98,23 @@ Current Lambda A behavior:
 4. Connect IntegrationAssociation requires ARN in this stack config.
 - `instanceId` property is currently fed with Connect instance ARN to satisfy validation/deploy behavior in this environment.
 
-## 9) Quick recovery sequence (if deploy gets noisy)
+## 9) Quick recovery for failed/interrupted deploys
+
+Use this sequence when synth/deploy fails due to terminal state drift, missing env vars, or stale shell context.
+
+Important:
+- The values below are environment-specific examples for this project setup.
+- Replace `CONNECT_INSTANCE_ARN` and `CONNECT_INSTANCE_ID` if deploying to a different Connect instance/account.
 
 ```powershell
+& "C:\Program Files\Amazon\AWSCLIV2\aws.exe" sts get-caller-identity
 npm.cmd run build
 $env:CONNECT_INSTANCE_ARN="arn:aws:connect:us-west-2:642109039832:instance/cdc232e5-097b-4633-b0db-6e47293445e5"
 $env:CONNECT_INSTANCE_ID="cdc232e5-097b-4633-b0db-6e47293445e5"
 npm.cmd run synth
 npx.cmd cdk deploy ContactCenterStack --require-approval never
+& "C:\Program Files\Amazon\AWSCLIV2\aws.exe" cloudformation describe-stacks --stack-name ContactCenterStack --region us-west-2 --query "Stacks[0].StackStatus" --output text
 ```
+
+Expected final status:
+- `UPDATE_COMPLETE` (or `CREATE_COMPLETE` on first create)

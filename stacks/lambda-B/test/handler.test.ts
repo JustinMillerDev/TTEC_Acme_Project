@@ -16,6 +16,14 @@ vi.mock("@aws-sdk/lib-dynamodb", () => ({
 import { handler } from "../src/handler";
 import { generateVanityCandidates } from "../src/vanity-scoring";
 
+type HandlerResult = Awaited<ReturnType<typeof handler>>;
+type SuccessResult = Extract<HandlerResult, { ok: "true" }>;
+
+function assertSuccessResult(result: HandlerResult): asserts result is SuccessResult {
+  expect(result.ok).toBe("true");
+  expect(result.status).toBe("success");
+}
+
 afterEach(() => {
   sendMock.mockReset();
   vi.restoreAllMocks();
@@ -42,8 +50,7 @@ describe("Lambda B handler", () => {
       }
     });
 
-    expect(result.ok).toBe("true");
-    expect(result.status).toBe("success");
+    assertSuccessResult(result);
     expect(result.sourcePhoneNumber).toBe("8007877678");
     expect(result.accountPhoneNumber).toBe("8007877678");
     expect(result.returnedOptionCount).toBe("3");
@@ -101,8 +108,7 @@ describe("Lambda B handler", () => {
       traceId: "trace-2"
     });
 
-    expect(result.ok).toBe("true");
-    expect(result.status).toBe("success");
+    assertSuccessResult(result);
     expect(Number(result.returnedOptionCount)).toBeGreaterThanOrEqual(1);
     expect(result.vanityOption1).not.toBe("none");
     expect(result.vanityOption1Speak).not.toBe("none");
@@ -120,8 +126,7 @@ describe("Lambda B handler", () => {
       traceId: "trace-3"
     });
 
-    expect(result.ok).toBe("true");
-    expect(result.status).toBe("success");
+    assertSuccessResult(result);
     expect(result.sourcePhoneNumber).toBe("8007877678");
     expect(result.accountPhoneNumber).toBe("8007877678");
     expect(result.returnedOptionCount).toBe("3");
