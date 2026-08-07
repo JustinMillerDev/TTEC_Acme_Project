@@ -9,11 +9,12 @@ flowchart TD
     E -->|Not Found / Error| G[Fallback Prompt and Retry / Exit]
 
     F --> H[Prompt: Read Name and Balance]
-    H --> I[Invoke Lambda B: Vanity Generator]
+    H --> J[Generate Vanity Candidates]
 
-    I --> J[Generate Vanity Candidates]
-    J --> K[Rank Best 5 and Store in DynamoDB]
-    K --> L[Return Top 3 Vanity Options]
+    subgraph LambdaBFlow [Lambda B: Vanity Generation]
+      J --> K[Rank Best 5 and Store in DynamoDB]
+      K --> L[Return Top 3 Vanity Options]
+    end
 
     L --> M[Prompt: Speak 3 Vanity Numbers]
     M --> N[End Contact]
@@ -26,18 +27,17 @@ flowchart TD
     E --> O
     K --> P
 
-    classDef customer fill:#fef3c7,stroke:#d97706,color:#7c2d12,stroke-width:2px;
-    classDef connect fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px;
-    classDef lambda fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px;
-    classDef invoke fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:2px;
-    classDef process fill:#f3e8ff,stroke:#7e22ce,color:#4c1d95,stroke-width:2px;
-    classDef external fill:#ffe4e6,stroke:#e11d48,color:#881337,stroke-width:2px;
-    classDef endstate fill:#e5e7eb,stroke:#374151,color:#111827,stroke-width:2px;
+    classDef customer fill:#f59e0b,stroke:#b45309,color:#111827,stroke-width:2px;
+    classDef connect fill:#0d9488,stroke:#0f766e,color:#ffffff,stroke-width:2px;
+    classDef lambda fill:#0d9488,stroke:#0f766e,color:#ffffff,stroke-width:2px;
+    classDef invoke fill:#ea580c,stroke:#9a3412,color:#ffffff,stroke-width:2px;
+    classDef process fill:#7c3aed,stroke:#5b21b6,color:#ffffff,stroke-width:2px;
+    classDef external fill:#e11d48,stroke:#9f1239,color:#ffffff,stroke-width:2px;
+    classDef endstate fill:#4b5563,stroke:#1f2937,color:#ffffff,stroke-width:2px;
 
     class A customer;
     class B,C connect;
     class D,F,G,H,M lambda;
-    class E,I invoke;
-    class J,K,L process;
+    class E,J,K,L invoke;
     class O,P external;
     class N endstate;
