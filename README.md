@@ -53,12 +53,12 @@ The following screenshots show the configured Amazon Connect flow in the console
 - [contact-flows/acme_customer_flow_screenshot_2.png](contact-flows/acme_customer_flow_screenshot_2.png)
 
 ### AI Development Strategy and Reviewer Trace
-I used an AI-assisted implementation workflow to accelerate delivery while preserving verification at each step.
+An AI-assisted implementation workflow was used to accelerate delivery while preserving verification at each step.
 
 - Copilot usage approach:
-	- I used GitHub Copilot as a coding partner for implementation, refactoring, and documentation drafting.
-	- I iterated in small steps: propose change, run tests or smoke checks, inspect outputs, and then commit the next improvement.
-	- I treated AI output as a draft, then validated behavior through CDK synth/deploy checks, Lambda tests, and deployed batch validation.
+	- GitHub Copilot was used as a coding partner for implementation, refactoring, and documentation drafting.
+	- The implementation was iterated in small steps: propose change, run tests or smoke checks, inspect outputs, and then commit the next improvement.
+	- AI output was treated as a draft, then validated through CDK synth/deploy checks, Lambda tests, and deployed batch validation.
 - Models used:
 	- Primary Copilot model: GPT-5.3-Codex.
 	- The model was used for code generation, debugging support, architecture articulation, and reviewer documentation refinement.
@@ -109,14 +109,14 @@ Testing for this project is layered across unit tests, local batch validation, a
 - Some infrastructure settings are optimized for assignment speed, not durability:
 	- DynamoDB and log groups use destructive removal policies in this environment.
 - Contact flow references include environment-specific values and rely on tightly scoped assumptions (single reviewer/dev account pattern).
-- I hardcoded the Connect instance ARN and instance ID for assignment speed; in production/enterprise environments, I would source these from managed configuration such as Azure DevOps Library variable groups or AWS Systems Manager Parameter Store.
+- The Connect instance ARN and instance ID are hardcoded for assignment speed; in production/enterprise environments, these values should be sourced from managed configuration such as Azure DevOps Library variable groups or AWS Systems Manager Parameter Store.
 - Error handling and observability are good for debugging, but not yet full enterprise standards (for example, no centralized tracing backend beyond CloudWatch).
 - Security posture is assignment-level:
-	- I integrated the upstream API to satisfy the project requirements, but did not fully productionize that integration.
+	- The upstream API was integrated to satisfy the project requirements, but this integration was not fully productionized.
 	- Reviewer workflows prioritize speed over hardened identity boundaries.
 - Performance tuning is intentionally lightweight (simple limits and heuristics over full-scale optimization studies).
 
-### c) What I would do with more time
+### c) What could be done with more time
 - Harden the contact flow lifecycle:
 	- Formal export/import versioning, drift detection, and stricter reviewer deployment isolation.
 - Improve vanity algorithm quality metrics:
